@@ -1,0 +1,357 @@
+-- SETTINGS
+local BackgroundId = "rbxassetid://16394977119" -- Background ID Baru
+
+-- Services
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Create the GUI
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local BackgroundImage = Instance.new("ImageLabel")
+local TitleLabel = Instance.new("TextLabel")
+local CloseButton = Instance.new("TextButton")
+local CloseButtonCorner = Instance.new("UICorner")
+
+local ButtonContainer = Instance.new("ScrollingFrame")
+local UIListLayout = Instance.new("UIListLayout")
+local UIPadding = Instance.new("UIPadding")
+local UICorner_Main = Instance.new("UICorner")
+local UICorner_BG = Instance.new("UICorner")
+
+-- Toggle Ball Objects
+local ToggleBall = Instance.new("TextButton")
+local UICorner_Ball = Instance.new("UICorner")
+local ToggleBallStroke = Instance.new("UIStroke")
+
+-- Loading Screen Objects
+local LoadingFrame = Instance.new("Frame")
+local LoadingTitle = Instance.new("TextLabel")
+local LoadingBarBG = Instance.new("Frame")
+local LoadingBarFill = Instance.new("Frame")
+local UICorner_Load = Instance.new("UICorner")
+local UICorner_Bar = Instance.new("UICorner")
+
+-- Naming and Parent
+ScreenGui.Name = "XYZ HUB"
+ScreenGui.ResetOnSpawn = false
+if gethui then
+	ScreenGui.Parent = gethui()
+elseif game:GetService("CoreGui") then
+	ScreenGui.Parent = game:GetService("CoreGui")
+else
+	ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+
+-------------------------------------------------------------------------
+-- DRAGGABLE FUNCTION (MOBILE SUPPORT)
+-------------------------------------------------------------------------
+local function MakeDraggable(guiObject)
+	local dragging
+	local dragInput
+	local dragStart
+	local startPos
+
+	local function update(input)
+		local delta = input.Position - dragStart
+		guiObject.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	end
+
+	guiObject.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = guiObject.Position
+
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+		end
+	end)
+
+	guiObject.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end)
+
+	UserInputService.InputChanged:Connect(function(input)
+		if input == dragInput and dragging then
+			update(input)
+		end
+	end)
+end
+
+-------------------------------------------------------------------------
+-- TOGGLE BALL SETUP (ICON)
+-------------------------------------------------------------------------
+ToggleBall.Name = "ToggleBall"
+ToggleBall.Parent = ScreenGui
+ToggleBall.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+ToggleBall.Position = UDim2.new(0.1, 0, 0.1, 0)
+ToggleBall.Size = UDim2.new(0, 50, 0, 50)
+ToggleBall.Font = Enum.Font.GothamBold
+ToggleBall.Text = "XYZ"
+ToggleBall.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBall.TextSize = 16.000
+ToggleBall.Visible = false
+ToggleBall.ZIndex = 100
+ToggleBall.AutoButtonColor = false
+
+UICorner_Ball.CornerRadius = UDim.new(1, 0)
+UICorner_Ball.Parent = ToggleBall
+
+ToggleBallStroke.Parent = ToggleBall
+ToggleBallStroke.Color = Color3.fromRGB(255, 255, 255)
+ToggleBallStroke.Thickness = 2
+ToggleBallStroke.Transparency = 0.8
+
+MakeDraggable(ToggleBall)
+
+-------------------------------------------------------------------------
+-- LOADING SCREEN SETUP
+-------------------------------------------------------------------------
+LoadingFrame.Name = "LoadingFrame"
+LoadingFrame.Parent = ScreenGui
+LoadingFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+LoadingFrame.Position = UDim2.new(0.5, -100, 0.5, -50)
+LoadingFrame.Size = UDim2.new(0, 200, 0, 100)
+LoadingFrame.ZIndex = 20
+
+UICorner_Load.CornerRadius = UDim.new(0, 8)
+UICorner_Load.Parent = LoadingFrame
+
+LoadingTitle.Parent = LoadingFrame
+LoadingTitle.BackgroundTransparency = 1
+LoadingTitle.Size = UDim2.new(1, 0, 0, 40)
+LoadingTitle.Font = Enum.Font.GothamBold
+LoadingTitle.Text = "XYZ HUB"
+LoadingTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+LoadingTitle.TextSize = 20
+LoadingTitle.ZIndex = 21
+
+LoadingBarBG.Parent = LoadingFrame
+LoadingBarBG.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+LoadingBarBG.Position = UDim2.new(0.1, 0, 0.6, 0)
+LoadingBarBG.Size = UDim2.new(0.8, 0, 0, 6)
+LoadingBarBG.BorderSizePixel = 0
+LoadingBarBG.ZIndex = 21
+
+LoadingBarFill.Parent = LoadingBarBG
+LoadingBarFill.BackgroundColor3 = Color3.fromRGB(0, 255, 150)
+LoadingBarFill.Size = UDim2.new(0, 0, 1, 0)
+LoadingBarFill.BorderSizePixel = 0
+LoadingBarFill.ZIndex = 22
+
+UICorner_Bar.CornerRadius = UDim.new(1, 0)
+UICorner_Bar.Parent = LoadingBarBG:Clone().Parent
+UICorner_Bar.Parent = LoadingBarFill
+
+-------------------------------------------------------------------------
+-- MAIN HUB SETUP
+-------------------------------------------------------------------------
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+MainFrame.BackgroundTransparency = 1
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -150)
+MainFrame.Size = UDim2.new(0, 300, 0, 400)
+MainFrame.Active = true
+MainFrame.Visible = false
+MainFrame.ClipsDescendants = true
+
+MakeDraggable(MainFrame)
+
+UICorner_Main.CornerRadius = UDim.new(0, 8)
+UICorner_Main.Parent = MainFrame
+
+-- Background Image
+BackgroundImage.Name = "BackgroundImage"
+BackgroundImage.Parent = MainFrame
+BackgroundImage.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BackgroundImage.BackgroundTransparency = 1.000
+BackgroundImage.Size = UDim2.new(1, 0, 1, 0)
+BackgroundImage.Image = BackgroundId -- MENGGUNAKAN ID CUSTOM
+BackgroundImage.ScaleType = Enum.ScaleType.Crop
+BackgroundImage.ZIndex = 1
+
+UICorner_BG.CornerRadius = UDim.new(0, 8)
+UICorner_BG.Parent = BackgroundImage
+
+-- Title
+TitleLabel.Name = "Title"
+TitleLabel.Parent = MainFrame
+TitleLabel.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+TitleLabel.BackgroundTransparency = 0.5
+TitleLabel.Size = UDim2.new(1, 0, 0, 50)
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.Text = "XYZ HUB"
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleLabel.TextSize = 24.000
+TitleLabel.ZIndex = 2
+
+-- Close Button (X)
+CloseButton.Name = "CloseButton"
+CloseButton.Parent = MainFrame
+CloseButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseButton.Position = UDim2.new(1, -35, 0, 10)
+CloseButton.Size = UDim2.new(0, 25, 0, 25)
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = 14.000
+CloseButton.ZIndex = 5
+
+CloseButtonCorner.CornerRadius = UDim.new(0, 6)
+CloseButtonCorner.Parent = CloseButton
+
+-- Button Container
+ButtonContainer.Name = "ButtonContainer"
+ButtonContainer.Parent = MainFrame
+ButtonContainer.Active = true
+ButtonContainer.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+ButtonContainer.BackgroundTransparency = 1.000
+ButtonContainer.BorderSizePixel = 0
+ButtonContainer.Position = UDim2.new(0, 0, 0, 60)
+ButtonContainer.Size = UDim2.new(1, 0, 1, -70)
+ButtonContainer.ScrollBarThickness = 6
+ButtonContainer.ZIndex = 2
+
+UIListLayout.Parent = ButtonContainer
+UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout.Padding = UDim.new(0, 10)
+
+UIPadding.Parent = ButtonContainer
+UIPadding.PaddingTop = UDim.new(0, 5)
+
+-------------------------------------------------------------------------
+-- BUTTON CREATION
+-------------------------------------------------------------------------
+function CreateButton(text, callback)
+	local Button = Instance.new("TextButton")
+	local UICorner_Btn = Instance.new("UICorner")
+	
+	Button.Name = text
+	Button.Parent = ButtonContainer
+	Button.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	Button.BackgroundTransparency = 0.3
+	Button.Size = UDim2.new(0.9, 0, 0, 40)
+	Button.Font = Enum.Font.GothamSemibold
+	Button.Text = text
+	Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+	Button.TextSize = 14.000
+	Button.ZIndex = 3
+	
+	UICorner_Btn.CornerRadius = UDim.new(0, 6)
+	UICorner_Btn.Parent = Button
+	
+	Button.MouseButton1Click:Connect(function()
+		pcall(callback)
+	end)
+end
+
+-- 1. Kamen Rider Evol
+CreateButton("Kamen Rider Evol", function()
+	local args = {
+		"Select",
+		"Kamen Rider Evol",
+		game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Menu")
+	}
+	game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Menu"):WaitForChild("Frame"):WaitForChild("LocalScript"):WaitForChild("RemoteEvent"):FireServer(unpack(args))
+end)
+
+-- 2. Kamen Rider Diend
+CreateButton("Kamen Rider Diend", function()
+	local args = {
+		"Select",
+		"Kamen Rider Diend",
+		game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Menu")
+	}
+	game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Menu"):WaitForChild("Frame"):WaitForChild("LocalScript"):WaitForChild("RemoteEvent"):FireServer(unpack(args))
+end)
+
+-- 3. Kamen Rider Genm
+CreateButton("Kamen Rider Genm", function()
+	local args = {
+		"Select",
+		"Kamen Rider Genm",
+		game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Menu")
+	}
+	game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Menu"):WaitForChild("Frame"):WaitForChild("LocalScript"):WaitForChild("RemoteEvent"):FireServer(unpack(args))
+end)
+
+CreateButton("Reset Character", function()
+	LocalPlayer.Character.Humanoid.Health = 0
+end)
+
+-------------------------------------------------------------------------
+-- LOGIC: OPEN / CLOSE / POSITIONING
+-------------------------------------------------------------------------
+local isMenuOpen = true
+
+-- Fungsi untuk Buka/Tutup UI
+local function ToggleUI()
+	isMenuOpen = not isMenuOpen
+	
+	if isMenuOpen then
+		-- MEMBUKA MENU
+		ToggleBall.Visible = false
+		MainFrame.Visible = true
+		
+		-- LOGIKA BARU: Pindahkan MainFrame ke posisi Bola sebelum animasi
+		MainFrame.Position = ToggleBall.Position
+		
+		-- Animasi Membesar
+		MainFrame.Size = UDim2.new(0, 0, 0, 0)
+		TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Back), {Size = UDim2.new(0, 300, 0, 400)}):Play()
+	else
+		-- MENUTUP MENU (JADI BOLA)
+		MainFrame.Visible = false
+		ToggleBall.Visible = true
+		
+		-- Pindahkan Bola ke posisi terakhir MainFrame (Opsional, agar transisi lebih mulus)
+		-- ToggleBall.Position = MainFrame.Position 
+		
+		-- Animasi Pop pada Bola
+		ToggleBall.Size = UDim2.new(0, 0, 0, 0)
+		TweenService:Create(ToggleBall, TweenInfo.new(0.3, Enum.EasingStyle.Back), {Size = UDim2.new(0, 50, 0, 50)}):Play()
+	end
+end
+
+CloseButton.MouseButton1Click:Connect(ToggleUI)
+ToggleBall.MouseButton1Click:Connect(ToggleUI)
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if input.KeyCode == Enum.KeyCode.RightControl then
+		ToggleUI()
+	end
+end)
+
+-- Loading Animation
+task.spawn(function()
+	local tweenInfo = TweenInfo.new(1.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	local tween = TweenService:Create(LoadingBarFill, tweenInfo, {Size = UDim2.new(1, 0, 1, 0)})
+	tween:Play()
+	
+	tween.Completed:Wait()
+	task.wait(0.2)
+	
+	local fadeInfo = TweenInfo.new(0.5)
+	TweenService:Create(LoadingFrame, fadeInfo, {BackgroundTransparency = 1}):Play()
+	TweenService:Create(LoadingTitle, fadeInfo, {TextTransparency = 1}):Play()
+	TweenService:Create(LoadingBarBG, fadeInfo, {BackgroundTransparency = 1}):Play()
+	TweenService:Create(LoadingBarFill, fadeInfo, {BackgroundTransparency = 1}):Play()
+	
+	task.wait(0.5)
+	LoadingFrame.Visible = false
+	
+	isMenuOpen = true
+	MainFrame.Visible = true
+	MainFrame.Size = UDim2.new(0, 0, 0, 0)
+	TweenService:Create(MainFrame, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.new(0, 300, 0, 400)}):Play()
+end)
